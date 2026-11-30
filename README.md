@@ -100,11 +100,56 @@ Rebuild and reflash the image for the new layout to take effect:
 bitbake demo-image-full
 ```
 
-Flash the newly generated `demo-image-full` tegraflash archive using your
-usual flashing procedure. Back up device data first: reflashing replaces
-the existing partition layout and root filesystem. After boot, check the
-partition size with `lsblk -b` and filesystem capacity with `df -h /`;
-filesystem overhead means usable space will be slightly smaller.
+### Flash the COS image
+
+The flash archive is under `build/tmp/deploy/images/p3768-0000-p3767-0001/`.
+Use `demo-image-full-p3768-0000-p3767-0001.rootfs.tegraflash-tar.zst`,
+the symlink to the latest build. The current archive has timestamp
+`20261130052258` in its filename.
+
+From the repository root, use `tar` and `zstd` to unpack the archive into
+a new directory:
+
+```sh
+mkdir extracted
+tar -I zstd -xvf build/tmp/deploy/images/p3768-0000-p3767-0001/demo-image-full-p3768-0000-p3767-0001.rootfs.tegraflash-tar.zst -C extracted
+```
+
+Back up device data before flashing. The default flash updates the QSPI
+boot firmware and replaces the partition layout and root filesystem on
+the NVMe drive. Put the Jetson in Force Recovery Mode, connect its USB
+device port to the Linux host, and verify that `lsusb -d 0955:` lists it.
+Then run the script from the extracted directory:
+
+```sh
+cd extracted
+./initrd-flash
+```
+
+After the Jetson boots, use `lsblk -b` to check the partition size and
+`df -h /` to check usable filesystem capacity.
+
+### Install and use the COS SDK
+
+The x86-64 Linux SDK installer lives in `build/tmp/deploy/sdk/`. It
+provides an AArch64 cross-compiler and target sysroot for `demo-image-full`.
+From the repository root, install it into a directory you own:
+
+```sh
+./build/tmp/deploy/sdk/tegrademo-glibc-x86_64-demo-image-full-aarch64-p3768-0000-p3767-0001-toolchain-6.2+snapshot.sh -d "$HOME/yocto-sdk/cos"
+```
+
+Source the environment script in each shell you use for cross-compiling.
+For example, to compile your own `hello.c` on the host:
+
+```sh
+. "$HOME/yocto-sdk/cos/environment-setup-aarch64-oe4t-linux"
+$CC $CFLAGS hello.c $LDFLAGS -o hello
+```
+
+Copy the resulting `hello` executable to the Jetson and run it there.
+To regenerate the installer, run `bitbake demo-image-full -c populate_sdk`
+from the configured Yocto build shell.
 
 ### Update image demo
 
