@@ -2,4 +2,6 @@
 cd ..
 bitbake-layers add-layer layers/meta-cos/
 bitbake-layers add-layer repos/meta-openembedded/meta-webserver
+bitbake demo-image-full
+bitbake demo-image-full -c populate_sdk
 
