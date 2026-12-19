@@ -153,7 +153,7 @@ from the configured Yocto build shell.
 
 ### Build COS in Docker using the official SDK
 
-The [sysroot-builder](sysroot-builder/README.md) submodule provides an ARM64
+The [sysroot-builder](https://github.com/yasen5/yocto-sysroot-builder) submodule provides an ARM64
 Docker build environment for COS using the installed target sysroot from the
 matching Yocto SDK. Initialize the submodule with:
 
