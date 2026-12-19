@@ -151,6 +151,19 @@ Copy the resulting `hello` executable to the Jetson and run it there.
 To regenerate the installer, run `bitbake demo-image-full -c populate_sdk`
 from the configured Yocto build shell.
 
+### Build COS in Docker using the official SDK
+
+The [sysroot-builder](sysroot-builder/README.md) submodule provides an ARM64
+Docker build environment for COS using the installed target sysroot from the
+matching Yocto SDK. Initialize the submodule with:
+
+```sh
+git submodule update --init sysroot-builder
+```
+
+Follow its README to import the SDK, build the Docker image, build and test
+COS, and deploy to an Orin running the matching image.
+
 ### Update image demo
 
 A [swupdate](https://sbabic.github.io/swupdate/) demo image is also available which supports
